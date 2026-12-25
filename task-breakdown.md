@@ -52,6 +52,7 @@ Mỗi issue là **một user story**. Phần nền không có người dùng tr�
 
 Quy tắc dùng thêm:
 
+- Tiêu đề task có dạng `[LOẠI] [mã task] tên việc`, kèm một nhãn cùng loại để lọc và đếm: `[DEV-FE]` – `dev-fe`, `[DEV-BE]` – `dev-be`, `[QA]` – `qa`, `[Clarify]` – `clarify`, `[Spec]` – `spec`, `[Infra]` – `infra`. Ví dụ: `[DEV-BE] [E11-T03] Biến 2 — Xác định giao dịch trả đủ đúng hạn`. Epic và story không thêm loại vào tiêu đề, chỉ có nhãn `epic`, `story`, `technical-story`.
 - Unit test thuộc task Dev. Task QA là kiểm thử trên staging do người khác làm.
 - Mỗi user story có đúng một task QA; technical story chỉ có khi cần.
 - Task Clarify nằm trong story bị câu hỏi đó chặn. Task Dev vẫn làm được theo giả định, nhưng ghi mã câu hỏi ở mục "Chờ khách".
