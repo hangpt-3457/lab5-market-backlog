@@ -1,0 +1,2849 @@
+{
+ "epics": [
+  {
+   "key": "E01",
+   "title": "Nền tảng kỹ thuật",
+   "source": "D1, D3",
+   "goal": "Database, nhật ký, quyền, tệp đính kèm và môi trường mà mọi phần khác cần trước."
+  },
+  {
+   "key": "E02",
+   "title": "Đăng nhập và tài khoản",
+   "source": "D2",
+   "goal": "Chỉ nhân viên của chợ đăng nhập; vai trò quản trị và phê duyệt phải có MFA."
+  },
+  {
+   "key": "E03",
+   "title": "Quy chế có phiên bản và ngày nghiệp vụ",
+   "source": "D4",
+   "goal": "Quy tắc của chợ nằm trong bản quy chế có người duyệt; mỗi ngày nghiệp vụ gắn với một bản."
+  },
+  {
+   "key": "E04",
+   "title": "Người tham gia, 許可 và 承認",
+   "source": "D5",
+   "goal": "仲卸 cần 許可 (xét từng điều kiện), 売買参加者 cần 承認 (duyệt một bước). Hai quy trình tách riêng, không dùng chung một luồng."
+  },
+  {
+   "key": "E05",
+   "title": "Lô hàng",
+   "source": "D6",
+   "goal": "Nhận lô, ghi 目利き, 公開 và sửa lô."
+  },
+  {
+   "key": "E06",
+   "title": "Giao dịch 相対 và せり",
+   "source": "D7",
+   "goal": "Nhập, chốt và hủy giao dịch; kiểm tư cách và số lượng đúng lúc chốt."
+  },
+  {
+   "key": "E07",
+   "title": "Giao hàng và làm việc khi mất mạng",
+   "source": "D8",
+   "goal": "Giao từng phần, ngoại lệ, và hàng đợi trên máy cho nhận lô và giao hàng."
+  },
+  {
+   "key": "E08",
+   "title": "Khóa sổ, tranh chấp và dữ liệu kế toán",
+   "source": "D9",
+   "goal": "Đối chiếu cuối ngày, khóa vĩnh viễn, tệp CSV cho kế toán."
+  },
+  {
+   "key": "E09",
+   "title": "Sửa sau khóa sổ",
+   "source": "D10",
+   "goal": "Ngày đã khóa không đổi; mọi sửa đổi là bản ghi chênh lệch có chứng cứ và người duyệt."
+  },
+  {
+   "key": "E10",
+   "title": "Ghi nhận thanh toán",
+   "source": "D11 (phần thanh toán)",
+   "goal": "Nhập tay ngày trả và số tiền. Là dữ liệu đầu vào của 完納奨励金, tự nó không có công thức thưởng."
+  },
+  {
+   "key": "E11",
+   "title": "完納奨励金 — tiền thưởng trả đủ đúng hạn",
+   "source": "D11 (phần tính thưởng)",
+   "goal": "Ràng buộc đặc thù của Product A. Kết quả phụ thuộc nhiều biến cùng lúc: hạn trả, số đã trả, sửa sau khóa sổ, bậc tỷ lệ, bản quy chế, cách cắt phần lẻ. Mỗi biến là một issue riêng để kiểm được riêng."
+  },
+  {
+   "key": "E12",
+   "title": "Thông báo",
+   "source": "D12 (F-019, F-020)",
+   "goal": "Cảnh báo hết hạn, tranh chấp, lỗi xuất tệp, giao hàng trễ; trong ứng dụng và email."
+  },
+  {
+   "key": "E13",
+   "title": "Báo cáo và nhật ký",
+   "source": "D12 (F-021, F-023)",
+   "goal": "12 báo cáo cố định, xuất CSV và tra cứu nhật ký."
+  },
+  {
+   "key": "E14",
+   "title": "Vận hành và yêu cầu phi chức năng",
+   "source": "D13",
+   "goal": "Tải, phục hồi, giám sát, tiếp cận, lưu trữ."
+  }
+ ],
+ "stories": [
+  {
+   "key": "E01-S1",
+   "epic": "E01",
+   "kind": "Technical Story",
+   "title": "Có môi trường staging đạt yêu cầu vận hành",
+   "func": "NFR",
+   "spec": "MARKET_DESIGN mục 7, 8; PREMISE P-14, S-05",
+   "why": "Nhóm phát triển cần dev, staging và CI để mọi story khác nghiệm thu được trên cùng một môi trường.",
+   "accept": [
+    "Pull request tự chạy test; gộp xong thì staging tự cập nhật",
+    "Biết chắc gói dịch vụ có đạt RPO 15 phút hay không"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E01-S2",
+   "epic": "E01",
+   "kind": "Technical Story",
+   "title": "Có database, quyền và nhật ký làm nền",
+   "func": "F-023 (phần ghi)",
+   "spec": "MARKET_DB_DATABASE, api-conventions, error-codes, permission-matrix, ADR-002, ADR-006",
+   "why": "Mọi nghiệp vụ cần chung một lớp kiểm quyền, mã lỗi và nhật ký ghi cùng giao dịch DB.",
+   "accept": [
+    "DB đích chạy trên staging, 40/40 phép kiểm ràng buộc đạt",
+    "Thao tác bị chặn để lại dòng denied"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E01-S3",
+   "epic": "E01",
+   "kind": "Technical Story",
+   "title": "Có phần đính kèm chứng từ dùng chung",
+   "func": "(dùng chung)",
+   "spec": "API-FILE-001, API-FILE-002",
+   "why": "Bốn màn hình cần tải và mở chứng từ theo cùng một quy tắc bảo mật.",
+   "accept": [
+    "Chụp hoặc chọn tệp ở cả bốn màn hình",
+    "Người không có quyền không mở được tệp"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E01-S4",
+   "epic": "E01",
+   "kind": "Technical Story",
+   "title": "Có khung màn hình và thao tác bàn phím chung",
+   "func": "NFR",
+   "spec": "common-spec",
+   "why": "Các màn hình cần cùng một cách báo lỗi, xác nhận, chờ và phím tắt.",
+   "accept": [
+    "Các hành vi ở mục 2, 3 của common-spec dùng lại được"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E01-S5",
+   "epic": "E01",
+   "kind": "Technical Story",
+   "title": "Có dữ liệu ban đầu cho ngày chạy đầu tiên",
+   "func": "(triển khai)",
+   "spec": "MARKET_DESIGN mục 10, bước 3; PREMISE S-06",
+   "why": "Ngày đầu phải có quy chế, người tham gia và tư cách đang còn hiệu lực, nếu không thì không ai mua được hàng.",
+   "accept": [
+    "Người mua đã nhập chốt được giao dịch ngay ngày đầu"
+   ],
+   "notcovered": "Chuyển dữ liệu lịch sử 7 năm: LAB-4 để ngoài phạm vi, chờ QA-002"
+  },
+  {
+   "key": "E02-S1",
+   "epic": "E02",
+   "kind": "User Story",
+   "title": "Đăng nhập an toàn",
+   "func": "F-001",
+   "spec": "MARKET_DESIGN mục 7, API-AUTH",
+   "why": "Là nhân viên của chợ, tôi muốn đăng nhập bằng tài khoản riêng để chỉ tôi dùng được quyền của mình.",
+   "accept": [
+    "Sai mật khẩu 5 lần thì khóa 15 phút",
+    "Vai trò quản trị và phê duyệt phải qua MFA"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E02-S2",
+   "epic": "E02",
+   "kind": "User Story",
+   "title": "Quản lý tài khoản và vai trò",
+   "func": "F-002",
+   "spec": "API-USER, permission-matrix",
+   "why": "Là システム管理者, tôi muốn đổi vai trò và ngừng tài khoản để người đã chuyển việc không còn truy cập.",
+   "accept": [
+    "Ngừng tài khoản thì phiên đang mở cũng mất quyền"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E03-S1",
+   "epic": "E03",
+   "kind": "User Story",
+   "title": "Soạn và duyệt bản quy chế",
+   "func": "F-018",
+   "spec": "MK_RULE_VERSION, API-RULE",
+   "why": "Là 規程管理者, tôi muốn soạn bản quy chế mới và gửi người khác duyệt để đổi quy tắc mà không phải sửa code.",
+   "accept": [
+    "Người soạn không tự duyệt được",
+    "Tối đa 4 lần đổi mỗi năm; quay lại được bản cũ"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E03-S2",
+   "epic": "E03",
+   "kind": "User Story",
+   "title": "Mỗi ngày nghiệp vụ gắn đúng một bản quy chế",
+   "func": "F-018",
+   "spec": "MARKET_DESIGN mục 3.1, ADR-005",
+   "why": "Là 照合事務局, tôi muốn mỗi ngày gắn cố định với bản quy chế có hiệu lực để số của ngày cũ không bị đổi.",
+   "accept": [
+    "AC9: quy chế mới không làm đổi ngày đã mở"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E04-S1",
+   "epic": "E04",
+   "kind": "User Story",
+   "title": "Đăng ký và tra cứu người tham gia",
+   "func": "F-003",
+   "spec": "MK_PARTICIPANT_LIST, API-PARTY",
+   "why": "Là 照合事務局, tôi muốn đăng ký và tìm người tham gia theo loại và trạng thái để biết ai được phép mua.",
+   "accept": [
+    "買出人 đăng ký xong mua được ngay",
+    "許可 và 承認 sắp hết hạn được đếm riêng"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E04-S2",
+   "epic": "E04",
+   "kind": "User Story",
+   "title": "Xét 許可 cho 仲卸 theo từng điều kiện",
+   "func": "F-004",
+   "spec": "MK_QUALIFICATION phần A, B, D; QUALIFICATION_DECIDE",
+   "why": "Là 承認者, tôi muốn chỉ cấp 許可 khi mọi điều kiện đã đủ chứng từ để không có 仲卸 thiếu điều kiện vào mua.",
+   "accept": [
+    "AC1: thiếu một điều kiện thì không cấp được",
+    "Gỡ dừng chỉ khi đủ điều kiện của lần dừng đó"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E04-S3",
+   "epic": "E04",
+   "kind": "User Story",
+   "title": "Duyệt 承認 cho 売買参加者 một bước, có mức mua",
+   "func": "F-004",
+   "spec": "MK_QUALIFICATION phần C, D, E; QUALIFICATION_DECIDE",
+   "why": "Là 承認者, tôi muốn duyệt 承認 một bước kèm mức mua mỗi ngày để 売買参加者 được mua trong giới hạn.",
+   "accept": [
+    "AC2: duyệt được mà không cần xét điều kiện",
+    "AC13: đang dừng thì phải qua 再審査"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E04-S4",
+   "epic": "E04",
+   "kind": "User Story",
+   "title": "Dừng tư cách và xem lịch sử",
+   "func": "F-004",
+   "spec": "MK_QUALIFICATION phần E, F",
+   "why": "Là 照合事務局, tôi muốn dừng ngay tư cách khi có vi phạm và xem lại lịch sử để giải thích được từng quyết định.",
+   "accept": [
+    "Dừng xong thì không chốt được giao dịch mới",
+    "Lịch sử có cả thao tác bị từ chối"
+   ],
+   "notcovered": "Cảnh báo hết hạn nằm ở E12-S1 vì chạy theo lịch"
+  },
+  {
+   "key": "E05-S1",
+   "epic": "E05",
+   "kind": "User Story",
+   "title": "Nhận lô hàng kèm chứng từ",
+   "func": "F-005",
+   "spec": "MK_LOT phần A, API-LOT-001, API-LOT-002; PREMISE S-01",
+   "why": "Là 受入担当, tôi muốn nhập lô nhanh ngay tại khu nhận để có mã lô ghi lên tem.",
+   "accept": [
+    "Nhập liên tiếp hai lô không cần chuột",
+    "Gửi trùng không tạo hai lô"
+   ],
+   "notcovered": "Nhận lô khi mất mạng nằm ở E07-S3"
+  },
+  {
+   "key": "E05-S2",
+   "epic": "E05",
+   "kind": "User Story",
+   "title": "Đánh giá, công bố và sửa lô",
+   "func": "F-006, F-007",
+   "spec": "MK_LOT phần B, C, D; API-LOT-003 đến 005",
+   "why": "Là 評価担当 và 取引担当, tôi muốn ghi 目利き rồi công bố lô để lô được bán với thông tin đúng.",
+   "accept": [
+    "Lô chưa 公開 thì không bán được",
+    "Không sửa số lượng xuống dưới số đã bán"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E06-S1",
+   "epic": "E06",
+   "kind": "User Story",
+   "title": "Nhập và chốt giao dịch 相対, せり",
+   "func": "F-008, F-010",
+   "spec": "MK_TRADE phần A, B; TRADE_CONFIRM; API-TRADE-001 đến 003",
+   "why": "Là 取引担当, tôi muốn nhập và chốt giao dịch với kết quả kiểm tư cách hiện ngay để không bán cho người không đủ điều kiện.",
+   "accept": [
+    "AC3, AC4: kiểm đúng hạn và mức mua",
+    "AC5: hai người cùng mua phần cuối thì một người thành công"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E06-S2",
+   "epic": "E06",
+   "kind": "User Story",
+   "title": "Xem danh sách và hủy giao dịch trước khóa sổ",
+   "func": "F-009",
+   "spec": "MK_TRADE phần C, D; API-TRADE-004",
+   "why": "Là 取引担当, tôi muốn hủy giao dịch nhập sai kèm lý do để hàng được trả lại cho lô.",
+   "accept": [
+    "Hủy xong số khả dụng về đúng như trước",
+    "Đã giao hoặc đã khóa sổ thì không hủy được"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E07-S1",
+   "epic": "E07",
+   "kind": "User Story",
+   "title": "Giao hàng từng phần",
+   "func": "F-014",
+   "spec": "MK_DELIVERY phần A, B; DELIVERY_RECORD",
+   "why": "Là 引渡し担当, tôi muốn ghi từng lần giao và thấy số còn lại để không giao thừa hay sót.",
+   "accept": [
+    "Đủ đúng số thì giao dịch thành 完了",
+    "Không ghi được quá số còn lại"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E07-S2",
+   "epic": "E07",
+   "kind": "User Story",
+   "title": "Ghi và đóng ngoại lệ giao hàng",
+   "func": "F-015",
+   "spec": "MK_DELIVERY phần C, D; API-DEL-004, API-DEL-005",
+   "why": "Là 引渡し担当, tôi muốn ghi thiếu, thừa, trả lại kèm ảnh để 照合事務局 đối chiếu được.",
+   "accept": [
+    "Còn ngoại lệ chưa đóng thì chưa xác nhận xong được"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E07-S3",
+   "epic": "E07",
+   "kind": "User Story",
+   "title": "Nhận lô và giao hàng khi mất mạng",
+   "func": "NFR-AVL-02",
+   "spec": "ADR-007, MARKET_DESIGN EV4",
+   "why": "Là 受入担当 và 引渡し担当, tôi muốn tiếp tục nhập khi mất mạng để công việc ở bến không dừng.",
+   "accept": [
+    "AC7: có mạng lại thì gửi đủ, đúng thứ tự, không trùng",
+    "Dòng bị từ chối không tự mất"
+   ],
+   "notcovered": "Chốt giao dịch và khóa sổ khi mất mạng: thiết kế không cho phép (P-13)"
+  },
+  {
+   "key": "E08-S1",
+   "epic": "E08",
+   "kind": "User Story",
+   "title": "Quản lý tranh chấp",
+   "func": "F-013",
+   "spec": "API-DISP; PREMISE S-08",
+   "why": "Là 照合事務局, tôi muốn ghi và theo dõi tranh chấp để tiền liên quan được giữ ở trạng thái 保留.",
+   "accept": [
+    "Kết thúc tranh chấp không đổi số tiền đã khóa"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E08-S2",
+   "epic": "E08",
+   "kind": "User Story",
+   "title": "Đối chiếu và khóa sổ ngày",
+   "func": "F-012, F-016",
+   "spec": "MK_DAY_CLOSE, DAY_CLOSE, ADR-004",
+   "why": "Là 照合事務局, tôi muốn đối chiếu rồi khóa sổ để số liệu của ngày không ai đổi được nữa.",
+   "accept": [
+    "AC6: sửa ngày đã khóa bị chặn và có nhật ký",
+    "Số tiền từng người khớp bảng tính tay"
+   ],
+   "notcovered": "Mở lại sổ: thiết kế không có chức năng này (P-10)"
+  },
+  {
+   "key": "E08-S3",
+   "epic": "E08",
+   "kind": "User Story",
+   "title": "Xuất dữ liệu cho phần mềm kế toán",
+   "func": "F-022",
+   "spec": "API-ACC-001, ADR-008",
+   "why": "Là 照合事務局, tôi muốn tải tệp CSV của ngày đã khóa để nhập vào phần mềm kế toán.",
+   "accept": [
+    "AC11: xuất hai lần cho nội dung giống nhau"
+   ],
+   "notcovered": "Kết nối tự động với phần mềm kế toán: LAB-4 chọn tệp tải tay (P-15)"
+  },
+  {
+   "key": "E09-S1",
+   "epic": "E09",
+   "kind": "User Story",
+   "title": "Đề nghị sửa giao dịch đã khóa",
+   "func": "F-011",
+   "spec": "MK_CORRECTION phần A, B; API-CORR-001, API-CORR-002; PREMISE S-03",
+   "why": "Là 取引担当, tôi muốn đề nghị sửa kèm chứng cứ để sai sót được sửa mà vẫn có dấu vết.",
+   "accept": [
+    "Thiếu chứng cứ thì không gửi được",
+    "Thấy chênh lệch dự kiến trước khi gửi"
+   ],
+   "notcovered": "Hủy hẳn giao dịch của ngày đã khóa: chưa có quy tắc, chờ QA-016"
+  },
+  {
+   "key": "E09-S2",
+   "epic": "E09",
+   "kind": "User Story",
+   "title": "Duyệt đề nghị và ghi chênh lệch",
+   "func": "F-011",
+   "spec": "MK_CORRECTION phần C; CORRECTION_DECIDE",
+   "why": "Là 承認者, tôi muốn so sánh trước và sau rồi quyết định để số đã khóa chỉ đổi bằng bản ghi chênh lệch.",
+   "accept": [
+    "Giao dịch gốc và dòng 精算 cũ không đổi",
+    "Người đề nghị không tự duyệt được"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E10-S1",
+   "epic": "E10",
+   "kind": "User Story",
+   "title": "Ghi nhận thanh toán của người mua",
+   "func": "F-017 (đầu vào)",
+   "spec": "MK_INCENTIVE phần E; API-PAY; PREMISE S-02",
+   "why": "Là 照合事務局, tôi muốn nhập ngày trả và số tiền để biết giao dịch nào đã trả đủ.",
+   "accept": [
+    "Không nhập quá số còn phải trả",
+    "Nhập nhầm thì hủy được, vẫn còn dấu vết"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E11-S1",
+   "epic": "E11",
+   "kind": "User Story",
+   "title": "Tính 完納奨励金 của một kỳ",
+   "func": "F-017",
+   "spec": "MK_INCENTIVE phần A, B, C; INCENTIVE_CALC bước 4.2 đến 4.4",
+   "why": "Là 照合事務局, tôi muốn tính tiền thưởng của kỳ theo đúng quy chế để người trả đủ đúng hạn nhận đúng số tiền.",
+   "accept": [
+    "AC8: 123.456 yên × 0,5% ra 679 yên",
+    "Trễ hạn một ngày thì tiền thưởng bằng 0"
+   ],
+   "notcovered": "Chi trả tiền thưởng: thuộc phần mềm kế toán của khách"
+  },
+  {
+   "key": "E11-S2",
+   "epic": "E11",
+   "kind": "User Story",
+   "title": "Ghi chênh lệch 完納奨励金 của kỳ trước",
+   "func": "F-017",
+   "spec": "INCENTIVE_CALC bước 4.5",
+   "why": "Là 照合事務局, tôi muốn thay đổi sau khi chốt kỳ được bù ở kỳ sau để kết quả đã công bố không bị sửa.",
+   "accept": [
+    "109.800 yên sửa còn 100.000 yên ra −53 yên ở kỳ sau",
+    "Chạy thêm kỳ không ghi trùng"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E11-S3",
+   "epic": "E11",
+   "kind": "User Story",
+   "title": "Xem vì sao ra số tiền thưởng",
+   "func": "F-017",
+   "spec": "MK_INCENTIVE phần D; API-INC-001",
+   "why": "Là 照合事務局, tôi muốn xem phép tính từng giao dịch để trả lời khi người mua thắc mắc.",
+   "accept": [
+    "Thấy hạn trả, ngày trả đủ, kết luận và phép tính"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E12-S1",
+   "epic": "E12",
+   "kind": "User Story",
+   "title": "Được cảnh báo qua email và trong ứng dụng",
+   "func": "F-019",
+   "spec": "EV1, EV2, API-JOB, ADR-008",
+   "why": "Là 照合事務局, tôi muốn được báo khi tư cách sắp hết hạn hoặc có sự cố để xử lý kịp.",
+   "accept": [
+    "AC12: hai loại tư cách được cảnh báo riêng, không trùng",
+    "AC10: email lỗi không ảnh hưởng nghiệp vụ"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E12-S2",
+   "epic": "E12",
+   "kind": "User Story",
+   "title": "Xem, cài đặt và gửi lại thông báo",
+   "func": "F-020",
+   "spec": "API-NTF; PREMISE S-04",
+   "why": "Là システム管理者, tôi muốn đặt người nhận và ngưỡng để thông báo tới đúng người.",
+   "accept": [
+    "Đổi cài đặt không làm mất lịch sử gửi"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E13-S1",
+   "epic": "E13",
+   "kind": "User Story",
+   "title": "Xem 12 báo cáo và tải CSV",
+   "func": "F-021",
+   "spec": "API-RPT-001; PREMISE S-09",
+   "why": "Là 市場管理者, tôi muốn xem báo cáo cố định và tải CSV để theo dõi hoạt động của chợ.",
+   "accept": [
+    "Báo cáo ngày có trước 11:00",
+    "Mỗi vai trò chỉ thấy báo cáo được phép"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E13-S2",
+   "epic": "E13",
+   "kind": "User Story",
+   "title": "Tra cứu nhật ký thao tác",
+   "func": "F-023 (phần tra cứu)",
+   "spec": "API-AUDIT-001",
+   "why": "Là 内部監査, tôi muốn tìm ai đã đổi gì, khi nào, vì sao để kiểm tra được.",
+   "accept": [
+    "Tìm theo một giao dịch ra đủ lịch sử, gồm thao tác bị chặn"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E14-S1",
+   "epic": "E14",
+   "kind": "Technical Story",
+   "title": "Đạt hiệu năng ở giờ cao điểm",
+   "func": "NFR",
+   "spec": "MARKET_DESIGN mục 8 (N1, N2)",
+   "why": "Hệ thống phải chịu được 60 người và 1.200 giao dịch trong giờ cao điểm.",
+   "accept": [
+    "Tìm kiếm p95 tối đa 2 giây; chốt p95 tối đa 1 giây"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E14-S2",
+   "epic": "E14",
+   "kind": "Technical Story",
+   "title": "Phục hồi được và biết ngay khi có sự cố",
+   "func": "NFR",
+   "spec": "MARKET_DESIGN mục 8 (N3, N4)",
+   "why": "Chợ chạy 02:00–10:00 nên sự cố phải được phát hiện và khôi phục nhanh.",
+   "accept": [
+    "Diễn tập khôi phục trong 4 giờ, mất tối đa 15 phút dữ liệu"
+   ],
+   "notcovered": "—"
+  },
+  {
+   "key": "E14-S3",
+   "epic": "E14",
+   "kind": "Technical Story",
+   "title": "Lưu trữ và dữ liệu cá nhân đúng quy định",
+   "func": "NFR",
+   "spec": "EV5, N7, APPI; PREMISE S-07",
+   "why": "Tệp cũ phải chuyển kho lạnh, dữ liệu cá nhân phải ẩn được khi có yêu cầu.",
+   "accept": [
+    "Lấy lại tệp đã chuyển trong tối đa 2 ngày làm việc",
+    "Cách ẩn dữ liệu cá nhân được duyệt"
+   ],
+   "notcovered": "Phần lập trình cho APPI: tạo task sau khi task làm rõ chốt cách làm"
+  },
+  {
+   "key": "E14-S4",
+   "epic": "E14",
+   "kind": "Technical Story",
+   "title": "Dùng được bằng bàn phím và đạt mức tiếp cận AA",
+   "func": "NFR",
+   "spec": "MARKET_DESIGN mục 8 (N8)",
+   "why": "Ba luồng chính phải làm được không cần chuột.",
+   "accept": [
+    "Không còn lỗi mức AA ở ba luồng"
+   ],
+   "notcovered": "—"
+  }
+ ],
+ "tasks": [
+  {
+   "key": "E01-T01",
+   "story": "E01-S1",
+   "kind": "Infra",
+   "title": "Dựng môi trường dev, staging và CI",
+   "role": "Infra",
+   "spec": "MARKET_DESIGN mục 7, 8, 10",
+   "deps": [],
+   "todo": [
+    "Tách project DB và kho tệp cho dev và staging, cùng vùng Tokyo",
+    "CI chạy lint, kiểm kiểu, test cho mỗi pull request",
+    "Khóa bí mật chỉ ở biến môi trường máy chủ"
+   ],
+   "done": [
+    "Pull request lỗi test thì không gộp được",
+    "Staging tự triển khai khi gộp vào nhánh chính"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T02",
+   "story": "E01-S1",
+   "kind": "Clarify",
+   "title": "Kiểm gói dịch vụ có đáp ứng RPO 15 phút và lịch chạy mỗi phút",
+   "role": "Infra",
+   "spec": "PREMISE P-14, MARKET_DESIGN mục 8 (N4)",
+   "deps": [],
+   "todo": [
+    "Đối chiếu gói DB, hosting với RPO 15 phút, RTO 4 giờ, lịch chạy mỗi phút",
+    "Ghi gói cần dùng và phương án thay thế nếu thiếu"
+   ],
+   "done": [
+    "Có kết luận đạt hoặc không đạt cho từng yêu cầu, kèm nguồn tài liệu"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T03",
+   "story": "E01-S2",
+   "kind": "Dev-BE",
+   "title": "Chuyển DDL 27 bảng thành migration và chạy trên staging",
+   "role": "BE",
+   "spec": "MARKET_DB_target.sql, MARKET_DESIGN mục 4",
+   "deps": [
+    "E01-T01"
+   ],
+   "todo": [
+    "Chia DDL thành migration có thứ tự, gồm view, trigger và can_trade",
+    "Chạy trên staging mới, không nâng cấp DB của LAB-2",
+    "Bật RLS không policy cho mọi bảng"
+   ],
+   "done": [
+    "Chạy từ DB trống tới đích không lỗi, chạy lại được trên môi trường mới",
+    "Khóa anon và authenticated không đọc được bảng nào"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T04",
+   "story": "E01-S2",
+   "kind": "QA",
+   "title": "Đưa 40 phép kiểm ràng buộc DB vào CI",
+   "role": "QA",
+   "spec": "MARKET_DB_check.mjs",
+   "deps": [
+    "E01-T03"
+   ],
+   "todo": [
+    "Chuyển phép kiểm chạy tay thành test tự động trong CI"
+   ],
+   "done": [
+    "40/40 phép kiểm đạt trên CI",
+    "Bỏ thử một trigger thì CI báo đỏ"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T05",
+   "story": "E01-S2",
+   "kind": "Dev-BE",
+   "title": "Lớp API chung: phiên, quyền, mã lỗi",
+   "role": "BE",
+   "spec": "api-conventions, error-codes (53 mã)",
+   "deps": [
+    "E01-T03"
+   ],
+   "todo": [
+    "Viết lại handle(): kiểm phiên, quyền, định dạng theo thứ tự",
+    "Đổi mã lỗi từ hàm DB thành câu tiếng Nhật và mã HTTP"
+   ],
+   "done": [
+    "Mọi mã trong error-codes có câu thông báo",
+    "Lỗi không lường trước trả M_04 và không lộ chi tiết"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T06",
+   "story": "E01-S2",
+   "kind": "Dev-BE",
+   "title": "Nhật ký ghi cùng giao dịch DB, gồm thao tác bị chặn",
+   "role": "BE",
+   "spec": "ADR-006, MARKET_DESIGN A9, AC6",
+   "deps": [
+    "E01-T03",
+    "E01-T05"
+   ],
+   "todo": [
+    "Hàm ghi nhật ký dùng chung cho mọi hàm nghiệp vụ",
+    "Thao tác bị chặn ghi denied ở một giao dịch riêng"
+   ],
+   "done": [
+    "Nghiệp vụ lỗi thì không còn dòng nhật ký thành công",
+    "Sửa hoặc xóa audit_logs bị DB từ chối"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T07",
+   "story": "E01-S2",
+   "kind": "Dev-BE",
+   "title": "Áp ma trận 29 quyền cho 10 vai trò",
+   "role": "BE",
+   "spec": "permission-matrix",
+   "deps": [
+    "E01-T05"
+   ],
+   "todo": [
+    "Cập nhật bảng quyền ở máy chủ và menu theo vai trò",
+    "Áp các giới hạn trường dữ liệu, ví dụ ROLE-003 không thấy email"
+   ],
+   "done": [
+    "Test tự động đủ 29 quyền × 10 vai trò",
+    "Mở thẳng URL không có quyền thì về trang tổng quan"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T08",
+   "story": "E01-S3",
+   "kind": "Dev-BE",
+   "title": "API tải lên và mở tệp bằng liên kết tạm",
+   "role": "BE",
+   "spec": "API-FILE-001, API-FILE-002",
+   "deps": [
+    "E01-T05"
+   ],
+   "todo": [
+    "Kho riêng tư, kiểm loại JPEG/PNG/PDF và tối đa 10 MB",
+    "Cấp liên kết 60 giây sau khi kiểm quyền trên bản ghi chứa tệp"
+   ],
+   "done": [
+    "Tệp đổi đuôi giả bị trả M_80",
+    "Liên kết hết hạn sau 60 giây; vai trò không có quyền bị M_03"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T09",
+   "story": "E01-S3",
+   "kind": "Dev-FE",
+   "title": "Thành phần chụp, chọn và xem tệp",
+   "role": "FE",
+   "spec": "MK_LOT A-4, MK_QUALIFICATION B-3, MK_DELIVERY D-4, MK_CORRECTION A-6",
+   "deps": [
+    "E01-T08"
+   ],
+   "todo": [
+    "Chụp bằng máy tính bảng hoặc chọn tệp, xem trước, báo lỗi"
+   ],
+   "done": [
+    "Dùng được ở bốn màn hình nêu trên",
+    "Lỗi tải lên không làm mất dữ liệu form đã nhập"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T10",
+   "story": "E01-S4",
+   "kind": "Dev-FE",
+   "title": "Khung màn hình chung và thao tác bàn phím",
+   "role": "FE",
+   "spec": "common-spec",
+   "deps": [],
+   "todo": [
+    "Hộp thoại xác nhận, trạng thái chờ, báo mất mạng, danh sách trống",
+    "Phím Tab, Enter, F2, F9, Esc; nút cao 48px cho máy tính bảng"
+   ],
+   "done": [
+    "Các hành vi ở mục 2 của common-spec có sẵn để màn hình khác dùng",
+    "Trạng thái luôn có chữ, không chỉ có màu"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E01-T11",
+   "story": "E01-S5",
+   "kind": "Dev-BE",
+   "title": "Nạp dữ liệu ban đầu: quy chế bản 1, người tham gia, tư cách đang có",
+   "role": "BE",
+   "spec": "MARKET_DESIGN mục 10 (bước 3)",
+   "deps": [
+    "E01-T03"
+   ],
+   "todo": [
+    "Nhập CSV người tham gia, 許可 và 承認 đang còn hiệu lực, kèm số và hạn",
+    "Báo dòng lỗi theo số dòng, chạy lại không tạo trùng"
+   ],
+   "done": [
+    "仲卸 và 売買参加者 đã nhập mua được ngay ngày đầu",
+    "許可 nhập cho 売買参加者 bị từ chối"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T01",
+   "story": "E02-S1",
+   "kind": "Spec",
+   "title": "Viết screen spec cho LOGIN và USERS",
+   "role": "BrSE",
+   "spec": "MARKET_DESIGN mục 7, API-AUTH, API-USER",
+   "deps": [],
+   "todo": [
+    "Item, kiểm nhập, ánh xạ dữ liệu, sự kiện theo mẫu BM-2-901-51"
+   ],
+   "done": [
+    "Spec đủ mục như 9 màn hình đã có và được người khác đọc lại"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T02",
+   "story": "E02-S1",
+   "kind": "Dev-BE",
+   "title": "Khóa tạm và thời hạn phiên",
+   "role": "BE",
+   "spec": "API-AUTH-001, MARKET_DESIGN mục 7",
+   "deps": [
+    "E01-T05",
+    "E02-T01"
+   ],
+   "todo": [
+    "Sai mật khẩu 5 lần thì khóa 15 phút",
+    "Hết phiên sau 30 phút ở máy văn phòng, 8 giờ ở máy tính bảng"
+   ],
+   "done": [
+    "Lần thứ 6 đúng mật khẩu vẫn bị khóa",
+    "Hết phiên thì đăng nhập lại và về đúng trang cũ"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T03",
+   "story": "E02-S1",
+   "kind": "Dev-BE",
+   "title": "Bắt buộc MFA ở máy chủ",
+   "role": "BE",
+   "spec": "MARKET_DESIGN mục 7",
+   "deps": [
+    "E02-T02"
+   ],
+   "todo": [
+    "Kiểm mức xác thực trước mọi API của hai vai trò",
+    "Đặt lại MFA khi mất thiết bị, có ghi nhật ký"
+   ],
+   "done": [
+    "ROLE-008 chưa qua MFA gọi API duyệt bị từ chối",
+    "Đổi vai trò thành ROLE-007 hoặc 008 thì lần đăng nhập sau phải đăng ký MFA"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T04",
+   "story": "E02-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình đăng ký và nhập mã MFA",
+   "role": "FE",
+   "spec": "Screen spec từ E02-T01",
+   "deps": [
+    "E02-T03"
+   ],
+   "todo": [
+    "Quét mã, nhập mã, báo sai mã"
+   ],
+   "done": [
+    "Làm được chỉ bằng bàn phím"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T05",
+   "story": "E02-S1",
+   "kind": "QA",
+   "title": "Kiểm thử khóa tạm, hết phiên, MFA",
+   "role": "QA",
+   "spec": "MARKET_DESIGN mục 7, API-AUTH",
+   "deps": [
+    "E02-T04"
+   ],
+   "todo": [
+    "Viết và chạy test cho khóa tạm, hết phiên, MFA"
+   ],
+   "done": [
+    "Mọi ca đạt trên staging, lỗi đã ghi thành issue"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T06",
+   "story": "E02-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình tài khoản: đổi vai trò, ngừng",
+   "role": "FE",
+   "spec": "API-USER-001, API-USER-002",
+   "deps": [
+    "E02-T01",
+    "E01-T10"
+   ],
+   "todo": [
+    "Sửa màn hình có sẵn của LAB-2 theo spec mới"
+   ],
+   "done": [
+    "Ngừng tài khoản thì phiên đang mở bị từ chối ở lần gọi kế tiếp"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E02-T07",
+   "story": "E02-S2",
+   "kind": "QA",
+   "title": "Kiểm thử đổi vai trò và ngừng tài khoản",
+   "role": "QA",
+   "spec": "API-USER, permission-matrix",
+   "deps": [
+    "E02-T06"
+   ],
+   "todo": [
+    "Đổi vai trò, ngừng tài khoản khi đang có phiên mở"
+   ],
+   "done": [
+    "Quyền cũ mất ở lần gọi kế tiếp"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E03-T01",
+   "story": "E03-S1",
+   "kind": "Dev-BE",
+   "title": "Soạn, gửi duyệt và quay lại bản quy chế",
+   "role": "BE",
+   "spec": "API-RULE-001, API-RULE-002, MK_RULE_VERSION",
+   "deps": [
+    "E01-T06"
+   ],
+   "todo": [
+    "Lưu nháp gồm bậc tỷ lệ, gửi duyệt, tạo bản mới từ bản cũ",
+    "Giới hạn 4 lần mỗi năm, không tính lần quay lại"
+   ],
+   "done": [
+    "Lần đổi thứ 5 trong năm trả M_61, lần quay lại vẫn được",
+    "Hai ngưỡng trùng nhau bị từ chối"
+   ],
+   "waits": "QA-014"
+  },
+  {
+   "key": "E03-T02",
+   "story": "E03-S1",
+   "kind": "Dev-BE",
+   "title": "Duyệt quy chế và áp cho ngày tương lai",
+   "role": "BE",
+   "spec": "API-RULE-003, CORRECTION_DECIDE bước 4.4",
+   "deps": [
+    "E03-T01"
+   ],
+   "todo": [
+    "Người duyệt khác người soạn",
+    "Gắn lại bản mới cho ngày tương lai đã tạo sẵn"
+   ],
+   "done": [
+    "Tự duyệt trả M_62; ngày hiệu lực đã qua trả M_63",
+    "AC9: ngày đã bắt đầu vẫn giữ bản cũ"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E03-T03",
+   "story": "E03-S1",
+   "kind": "Dev-FE",
+   "title": "Danh sách bản và form soạn, gồm bảng bậc tỷ lệ",
+   "role": "FE",
+   "spec": "MK_RULE_VERSION phần A, B",
+   "deps": [
+    "E03-T01",
+    "E01-T10"
+   ],
+   "todo": [
+    "Danh sách, soạn nháp, thêm bớt bậc tỷ lệ, gửi duyệt"
+   ],
+   "done": [
+    "Gửi duyệt xong thì ô nhập bị khóa",
+    "Kiểm nhập đúng bảng 4.2"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E03-T04",
+   "story": "E03-S1",
+   "kind": "Dev-FE",
+   "title": "So sánh với bản hiện hành và duyệt",
+   "role": "FE",
+   "spec": "MK_RULE_VERSION phần C",
+   "deps": [
+    "E03-T02",
+    "E03-T03"
+   ],
+   "todo": [
+    "Chỉ hiện mục khác nhau, nút duyệt và từ chối"
+   ],
+   "done": [
+    "Người soạn không thấy nút duyệt, máy chủ vẫn kiểm lại"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E03-T05",
+   "story": "E03-S1",
+   "kind": "QA",
+   "title": "Kiểm thử soạn, duyệt và quay lại quy chế",
+   "role": "QA",
+   "spec": "MK_RULE_VERSION, API-RULE",
+   "deps": [
+    "E03-T04"
+   ],
+   "todo": [
+    "Test giới hạn năm, hai người, ngày hiệu lực, quay lại bản cũ"
+   ],
+   "done": [
+    "Mọi mã M_61 đến M_63 có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E03-T06",
+   "story": "E03-S2",
+   "kind": "Dev-BE",
+   "title": "Mở ngày nghiệp vụ và gắn bản quy chế",
+   "role": "BE",
+   "spec": "MARKET_DESIGN mục 3.1, ADR-005",
+   "deps": [
+    "E03-T01"
+   ],
+   "todo": [
+    "Thao tác đầu tiên trong ngày (giờ JST) mở ngày và gắn bản có hiệu lực"
+   ],
+   "done": [
+    "Hai thao tác đầu tiên cùng lúc chỉ tạo một ngày",
+    "Chưa có bản quy chế hiệu lực thì báo lỗi rõ"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E03-T07",
+   "story": "E03-S2",
+   "kind": "QA",
+   "title": "Kiểm thử mở ngày và gắn quy chế",
+   "role": "QA",
+   "spec": "MARKET_DESIGN mục 3.1, ADR-005",
+   "deps": [
+    "E03-T06"
+   ],
+   "todo": [
+    "Mở ngày quanh 00:00 JST, hai thao tác đầu tiên cùng lúc"
+   ],
+   "done": [
+    "AC9 đạt; mỗi ngày chỉ có một dòng"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T01",
+   "story": "E04-S1",
+   "kind": "Dev-BE",
+   "title": "API người tham gia và tư cách 登録",
+   "role": "BE",
+   "spec": "API-PARTY-001 đến 003",
+   "deps": [
+    "E01-T07"
+   ],
+   "todo": [
+    "Danh sách kèm căn cứ tham gia, đăng ký theo loại, dừng và gỡ dừng 登録"
+   ],
+   "done": [
+    "買出人 đăng ký xong mua được ngay, không cần giấy phép",
+    "Mã trùng trả M_07; bộ lọc trạng thái khớp số đếm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T02",
+   "story": "E04-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình danh sách người tham gia",
+   "role": "FE",
+   "spec": "MK_PARTICIPANT_LIST",
+   "deps": [
+    "E04-T01",
+    "E01-T10"
+   ],
+   "todo": [
+    "Tìm, lọc, ô đếm sắp hết hạn, hộp thoại đăng ký"
+   ],
+   "done": [
+    "許可 và 承認 đếm riêng và phân biệt được bằng chữ",
+    "仲卸 đăng ký xong thì chuyển sang màn hình xét tư cách"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T03",
+   "story": "E04-S1",
+   "kind": "QA",
+   "title": "Kiểm thử đăng ký và tra cứu",
+   "role": "QA",
+   "spec": "MK_PARTICIPANT_LIST, API-PARTY",
+   "deps": [
+    "E04-T02"
+   ],
+   "todo": [
+    "Test bốn loại người tham gia, bộ lọc, mã trùng"
+   ],
+   "done": [
+    "Số đếm khớp danh sách lọc"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T04",
+   "story": "E04-S2",
+   "kind": "Clarify",
+   "title": "Làm rõ điều kiện xét 許可, 参加上限 và ba điểm về quy trình",
+   "role": "BrSE",
+   "spec": "QA-006, QA-007, QA-008, QA-014, QA-015",
+   "deps": [],
+   "todo": [
+    "Hỏi điều kiện xét 許可, người quyết định, đơn vị của mức mua",
+    "Hỏi ai chốt giao dịch, cách đếm 4 lần đổi quy chế mỗi năm, ai chuyển lô sang 公開",
+    "Ghi câu trả lời, cập nhật giả định và issue bị ảnh hưởng"
+   ],
+   "done": [
+    "Năm câu có trả lời, hoặc khách đồng ý làm theo giả định"
+   ],
+   "waits": "QA-006, QA-007, QA-008, QA-014, QA-015"
+  },
+  {
+   "key": "E04-T05",
+   "story": "E04-S2",
+   "kind": "Dev-BE",
+   "title": "Lập hồ sơ 許可 và lưu kết quả xét từng điều kiện",
+   "role": "BE",
+   "spec": "API-QUAL-002, API-QUAL-003",
+   "deps": [
+    "E04-T01",
+    "E01-T08"
+   ],
+   "todo": [
+    "Lập mới và gia hạn, điều kiện kèm chứng từ, ghi người kiểm và giờ"
+   ],
+   "done": [
+    "Không xóa được dòng đã kiểm",
+    "Đang có hồ sơ chờ trả M_19; đang dừng trả M_65"
+   ],
+   "waits": "QA-006"
+  },
+  {
+   "key": "E04-T06",
+   "story": "E04-S2",
+   "kind": "Dev-BE",
+   "title": "Quyết định, tạm dừng và gỡ dừng 許可",
+   "role": "BE",
+   "spec": "API-QUAL-004, API-QUAL-005, QUALIFICATION_DECIDE",
+   "deps": [
+    "E04-T05"
+   ],
+   "todo": [
+    "Cấp khi mọi điều kiện đủ, thay bản cũ khi gia hạn",
+    "Gỡ dừng theo điều kiện của đúng lần dừng này"
+   ],
+   "done": [
+    "AC1: thiếu một điều kiện trả M_17",
+    "Người lập hoặc người kiểm tự quyết định trả M_18"
+   ],
+   "waits": "QA-006"
+  },
+  {
+   "key": "E04-T07",
+   "story": "E04-S2",
+   "kind": "Dev-FE",
+   "title": "Khu xét điều kiện và quyết định 許可",
+   "role": "FE",
+   "spec": "MK_QUALIFICATION phần A, B, D",
+   "deps": [
+    "E04-T06",
+    "E01-T09"
+   ],
+   "todo": [
+    "Bảng điều kiện, tải chứng từ, nút quyết định, lý do nút bị khóa"
+   ],
+   "done": [
+    "Phần này không hiện với 売買参加者"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T08",
+   "story": "E04-S2",
+   "kind": "QA",
+   "title": "Kiểm thử vòng đời 許可",
+   "role": "QA",
+   "spec": "MK_QUALIFICATION phần A, B, D; QUALIFICATION_DECIDE",
+   "deps": [
+    "E04-T07"
+   ],
+   "todo": [
+    "Chạy đủ vòng đời 許可, gồm gia hạn, dừng và gỡ dừng"
+   ],
+   "done": [
+    "AC1 đạt; mã M_17, M_18, M_19 có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T09",
+   "story": "E04-S3",
+   "kind": "Dev-BE",
+   "title": "Lập và duyệt 承認 một bước, có 参加上限",
+   "role": "BE",
+   "spec": "API-QUAL-002, API-QUAL-004",
+   "deps": [
+    "E04-T01"
+   ],
+   "todo": [
+    "Lập hồ sơ với mức mua mỗi ngày (có thể trống), duyệt hoặc từ chối"
+   ],
+   "done": [
+    "AC2: duyệt được mà không nhập điều kiện nào"
+   ],
+   "waits": "QA-007"
+  },
+  {
+   "key": "E04-T10",
+   "story": "E04-S3",
+   "kind": "Dev-BE",
+   "title": "Tạm dừng và 再審査 cho 承認",
+   "role": "BE",
+   "spec": "API-QUAL-005, QUALIFICATION_DECIDE",
+   "deps": [
+    "E04-T09"
+   ],
+   "todo": [
+    "Dừng, nộp 再審査, duyệt lại giữ số cũ"
+   ],
+   "done": [
+    "AC13: đang dừng mà lập hồ sơ mới trả M_65",
+    "Gỡ dừng trực tiếp trả M_64"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T11",
+   "story": "E04-S3",
+   "kind": "Dev-FE",
+   "title": "Khu duyệt 承認, mức mua và 再審査",
+   "role": "FE",
+   "spec": "MK_QUALIFICATION phần C, D, E",
+   "deps": [
+    "E04-T10",
+    "E04-T07"
+   ],
+   "todo": [
+    "Ô mức mua, nút duyệt, nút 再審査"
+   ],
+   "done": [
+    "Phần này không hiện với 仲卸"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T12",
+   "story": "E04-S3",
+   "kind": "QA",
+   "title": "Kiểm thử vòng đời 承認",
+   "role": "QA",
+   "spec": "MK_QUALIFICATION phần C, D, E; QUALIFICATION_DECIDE",
+   "deps": [
+    "E04-T11"
+   ],
+   "todo": [
+    "Chạy đủ vòng đời 承認, gồm mức mua, dừng và 再審査"
+   ],
+   "done": [
+    "AC2, AC13 đạt"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T13",
+   "story": "E04-S4",
+   "kind": "Dev-FE",
+   "title": "Khu dừng tư cách và lịch sử",
+   "role": "FE",
+   "spec": "MK_QUALIFICATION phần E, F",
+   "deps": [
+    "E04-T07"
+   ],
+   "todo": [
+    "Dừng kèm lý do, danh sách lịch sử gồm thao tác bị từ chối"
+   ],
+   "done": [
+    "Nút hiện đúng theo loại căn cứ và vai trò"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E04-T14",
+   "story": "E04-S4",
+   "kind": "QA",
+   "title": "Kiểm thử không đi vòng giữa 許可 và 承認",
+   "role": "QA",
+   "spec": "MK_QUALIFICATION phần E, F",
+   "deps": [
+    "E04-T13"
+   ],
+   "todo": [
+    "Thử ghi sai loại, lập hồ sơ mới khi đang dừng"
+   ],
+   "done": [
+    "DB từ chối ghi 許可 cho 売買参加者 và ngược lại"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E05-T01",
+   "story": "E05-S1",
+   "kind": "Dev-BE",
+   "title": "API nhận lô chống ghi trùng",
+   "role": "BE",
+   "spec": "API-LOT-001 (sửa ở PREMISE S-01), API-LOT-002",
+   "deps": [
+    "E03-T06",
+    "E01-T08"
+   ],
+   "todo": [
+    "Nhận lô kèm chứng từ, mã yêu cầu chống trùng",
+    "Trả thêm danh sách 卸売業者 đang 有効 cho màn hình nhận lô"
+   ],
+   "done": [
+    "Gửi hai lần cùng mã chỉ có một lô",
+    "ROLE-001 chọn được 出荷者 mà không cần quyền xem người tham gia"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E05-T02",
+   "story": "E05-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình nhận lô",
+   "role": "FE",
+   "spec": "MK_LOT phần A",
+   "deps": [
+    "E05-T01",
+    "E01-T09",
+    "E01-T10"
+   ],
+   "todo": [
+    "Form nhập bằng bàn phím và máy tính bảng, hiện mã lô để ghi tem"
+   ],
+   "done": [
+    "Nhập liên tiếp hai lô không cần chuột"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E05-T03",
+   "story": "E05-S1",
+   "kind": "QA",
+   "title": "Kiểm thử nhận lô",
+   "role": "QA",
+   "spec": "MK_LOT phần A, API-LOT-001, API-LOT-002; PREMISE S-01",
+   "deps": [
+    "E05-T02"
+   ],
+   "todo": [
+    "Test kiểm nhập, chứng từ, gửi trùng, ngày đã khóa"
+   ],
+   "done": [
+    "Mọi mã lỗi của phần A có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E05-T04",
+   "story": "E05-S2",
+   "kind": "Dev-BE",
+   "title": "API đánh giá, 公開 và sửa lô",
+   "role": "BE",
+   "spec": "API-LOT-003 đến 005",
+   "deps": [
+    "E05-T01"
+   ],
+   "todo": [
+    "Ghi 目利き, 公開, sửa số lượng và loài kèm lý do"
+   ],
+   "done": [
+    "Giảm dưới số đã bán trả M_22",
+    "Đánh giá lần hai trả M_23; mọi lần sửa có dòng lot_adjustments"
+   ],
+   "waits": "QA-015"
+  },
+  {
+   "key": "E05-T05",
+   "story": "E05-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình đánh giá, danh sách và sửa lô",
+   "role": "FE",
+   "spec": "MK_LOT phần B, C, D",
+   "deps": [
+    "E05-T04"
+   ],
+   "todo": [
+    "Ghi đánh giá, lọc danh sách, nút 公開 và hộp thoại 訂正 theo vai trò"
+   ],
+   "done": [
+    "Không có giá trị đánh giá gợi ý sẵn",
+    "Trạng thái lô khớp bảng ở mục 6"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E05-T06",
+   "story": "E05-S2",
+   "kind": "QA",
+   "title": "Kiểm thử đánh giá, 公開, sửa lô",
+   "role": "QA",
+   "spec": "MK_LOT phần B, C, D; API-LOT-003 đến 005",
+   "deps": [
+    "E05-T05"
+   ],
+   "todo": [
+    "Test chuyển trạng thái, hai người đánh giá cùng lúc, sửa lô đã bán một phần"
+   ],
+   "done": [
+    "Mọi mã lỗi của phần B, C, D có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T01",
+   "story": "E06-S1",
+   "kind": "Dev-BE",
+   "title": "API nộp và xem giao dịch 相対, せり",
+   "role": "BE",
+   "spec": "API-TRADE-001 (sửa ở PREMISE S-03), API-TRADE-002",
+   "deps": [
+    "E05-T04",
+    "E04-T01"
+   ],
+   "todo": [
+    "Nộp ở trạng thái 確認待ち, kèm giờ giao dịch",
+    "Danh sách phân trang; tìm giao dịch của ngày đã khóa theo mã, kèm giá trị hiện hành"
+   ],
+   "done": [
+    "Nộp vào ngày đã khóa trả M_30",
+    "Danh sách người mua có căn cứ, trạng thái và mức còn lại"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T02",
+   "story": "E06-S1",
+   "kind": "Dev-BE",
+   "title": "Khóa dữ liệu, kiểm tư cách và mức mua",
+   "role": "BE",
+   "spec": "TRADE_CONFIRM bước 4.2, 4.3",
+   "deps": [
+    "E06-T01",
+    "E04-T06",
+    "E04-T10"
+   ],
+   "todo": [
+    "Khóa đúng thứ tự trades, lots, participants, business_days",
+    "Kiểm riêng 許可, 承認, 登録 và mức mua trong ngày"
+   ],
+   "done": [
+    "AC3: ngày cuối của hạn vẫn chốt được",
+    "AC4: đúng mức thì được, vượt 1 yên trả M_16"
+   ],
+   "waits": "QA-007, QA-008"
+  },
+  {
+   "key": "E06-T03",
+   "story": "E06-S1",
+   "kind": "Dev-BE",
+   "title": "Trừ hàng, lưu căn cứ và tính hạn trả",
+   "role": "BE",
+   "spec": "TRADE_CONFIRM bước 4.4 đến 4.6",
+   "deps": [
+    "E06-T02"
+   ],
+   "todo": [
+    "Trừ số khả dụng, ghi căn cứ đã dùng, tính due_date theo quy chế"
+   ],
+   "done": [
+    "AC5: hai người cùng mua phần cuối thì một người thành công",
+    "Bấm hai lần trả M_25, không trừ hàng hai lần"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T04",
+   "story": "E06-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình nhập và chốt giao dịch",
+   "role": "FE",
+   "spec": "MK_TRADE phần A, B",
+   "deps": [
+    "E06-T03",
+    "E01-T10"
+   ],
+   "todo": [
+    "Đổi 相対/せり, hiện căn cứ người mua, kết quả 4 điều kiện, chốt bằng F9"
+   ],
+   "done": [
+    "Làm trọn một giao dịch chỉ bằng bàn phím",
+    "Mất mạng khi chốt thì hiện M_05 và tải lại trạng thái thật"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T05",
+   "story": "E06-S1",
+   "kind": "QA",
+   "title": "Kiểm thử chốt giao dịch, gồm chốt đồng thời",
+   "role": "QA",
+   "spec": "MK_TRADE phần A, B; TRADE_CONFIRM; API-TRADE-001 đến 003",
+   "deps": [
+    "E06-T04"
+   ],
+   "todo": [
+    "Test từng mã M_10 đến M_25",
+    "Chạy 60 lượt chốt cùng lúc trên một lô"
+   ],
+   "done": [
+    "Số khả dụng không bao giờ âm",
+    "AC3 đến AC5 đạt"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T06",
+   "story": "E06-S2",
+   "kind": "Dev-BE",
+   "title": "Từ chối và hủy giao dịch trước khóa sổ",
+   "role": "BE",
+   "spec": "API-TRADE-004",
+   "deps": [
+    "E06-T03"
+   ],
+   "todo": [
+    "Từ chối 確認待ち (không trả hàng), hủy 確定 (trả hàng cho lô)"
+   ],
+   "done": [
+    "Đã có lần giao thì không hủy được",
+    "Hủy xong số khả dụng về đúng như trước"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T07",
+   "story": "E06-S2",
+   "kind": "Dev-FE",
+   "title": "Danh sách giao dịch và hủy",
+   "role": "FE",
+   "spec": "MK_TRADE phần C, D",
+   "deps": [
+    "E06-T06",
+    "E06-T04"
+   ],
+   "todo": [
+    "Lọc theo ngày, trạng thái, phân trang, hộp thoại hủy"
+   ],
+   "done": [
+    "Ngày đã khóa chỉ hiện nút 訂正申請"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E06-T08",
+   "story": "E06-S2",
+   "kind": "QA",
+   "title": "Kiểm thử hủy và từ chối giao dịch",
+   "role": "QA",
+   "spec": "MK_TRADE phần C, D; API-TRADE-004",
+   "deps": [
+    "E06-T07"
+   ],
+   "todo": [
+    "Hủy ở từng trạng thái, sau khi giao, sau khi khóa sổ"
+   ],
+   "done": [
+    "Số lượng của lô luôn khớp"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T01",
+   "story": "E07-S1",
+   "kind": "Clarify",
+   "title": "Làm rõ số lần giao và khóa sổ khi còn hàng",
+   "role": "BrSE",
+   "spec": "QA-010, QA-017",
+   "deps": [],
+   "todo": [
+    "Gửi câu hỏi cho khách, ghi câu trả lời, cập nhật giả định"
+   ],
+   "done": [
+    "Có trả lời, hoặc khách đồng ý làm theo giả định"
+   ],
+   "waits": "QA-010, QA-017"
+  },
+  {
+   "key": "E07-T02",
+   "story": "E07-S1",
+   "kind": "Dev-BE",
+   "title": "Tạo và xác nhận lần giao",
+   "role": "BE",
+   "spec": "DELIVERY_RECORD, API-DEL-001 đến 003",
+   "deps": [
+    "E06-T03"
+   ],
+   "todo": [
+    "Giao từng phần tới số lần tối đa, chống ghi trùng, tính số giữ chỗ"
+   ],
+   "done": [
+    "AC7: gửi hai lần chỉ có một lần giao",
+    "Đủ đúng số thì 完了; quá số còn lại trả M_70"
+   ],
+   "waits": "QA-010"
+  },
+  {
+   "key": "E07-T03",
+   "story": "E07-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình danh sách và ghi lần giao",
+   "role": "FE",
+   "spec": "MK_DELIVERY phần A, B",
+   "deps": [
+    "E07-T02",
+    "E01-T10"
+   ],
+   "todo": [
+    "Thẻ giao dịch, số còn lại, nút bắt đầu và xác nhận cỡ găng tay"
+   ],
+   "done": [
+    "Dùng được ở bề ngang 1024px",
+    "Nhãn quá giờ hiện theo ngưỡng cài đặt"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T04",
+   "story": "E07-S1",
+   "kind": "QA",
+   "title": "Kiểm thử giao từng phần",
+   "role": "QA",
+   "spec": "MK_DELIVERY phần A, B; DELIVERY_RECORD",
+   "deps": [
+    "E07-T03"
+   ],
+   "todo": [
+    "Giao nhiều lần, đủ số lần tối đa, vượt số"
+   ],
+   "done": [
+    "Mã M_70, M_71, M_73 có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T05",
+   "story": "E07-S2",
+   "kind": "Dev-BE",
+   "title": "Ngoại lệ giao hàng, gồm tư cách hết hiệu lực",
+   "role": "BE",
+   "spec": "API-DEL-004, API-DEL-005, DELIVERY_RECORD bước 4.4",
+   "deps": [
+    "E07-T02"
+   ],
+   "todo": [
+    "不足, 超過, 返却, 部分キャンセル và 資格失効"
+   ],
+   "done": [
+    "Còn ngoại lệ chưa đóng thì xác nhận trả M_74",
+    "Bấm lại khi tư cách hết hiệu lực không tốn thêm lần giao"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T06",
+   "story": "E07-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình ngoại lệ và lịch sử giao",
+   "role": "FE",
+   "spec": "MK_DELIVERY phần C, D",
+   "deps": [
+    "E07-T05",
+    "E07-T03"
+   ],
+   "todo": [
+    "Ghi ngoại lệ kèm ảnh, đóng ngoại lệ, xem lịch sử"
+   ],
+   "done": [
+    "Đóng được ngoại lệ ngay từ dòng lịch sử"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T07",
+   "story": "E07-S2",
+   "kind": "QA",
+   "title": "Kiểm thử ngoại lệ giao hàng",
+   "role": "QA",
+   "spec": "MK_DELIVERY phần C, D; API-DEL-004, API-DEL-005",
+   "deps": [
+    "E07-T06"
+   ],
+   "todo": [
+    "Test bốn loại ngoại lệ và tư cách hết hiệu lực giữa chừng"
+   ],
+   "done": [
+    "Mã M_72, M_74 có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T08",
+   "story": "E07-S3",
+   "kind": "Dev-FE",
+   "title": "Hàng đợi trên máy: lưu, gửi lại, giữ dòng bị từ chối",
+   "role": "FE",
+   "spec": "ADR-007",
+   "deps": [
+    "E01-T10"
+   ],
+   "todo": [
+    "Lưu trên trình duyệt tối đa 24 giờ, gửi lần lượt khi có mạng",
+    "Dòng bị từ chối giữ lại kèm lý do để người dùng xử lý"
+   ],
+   "done": [
+    "Đóng trình duyệt rồi mở lại vẫn còn dòng chờ",
+    "Không tự bỏ dòng nào"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T09",
+   "story": "E07-S3",
+   "kind": "Dev-FE",
+   "title": "Nhận lô khi mất mạng",
+   "role": "FE",
+   "spec": "MK_LOT A-5, A-6",
+   "deps": [
+    "E07-T08",
+    "E05-T02"
+   ],
+   "todo": [
+    "Cấp mã 仮, gửi ảnh trước rồi gửi lô, thay bằng mã thật"
+   ],
+   "done": [
+    "Ba lô nhập lúc mất mạng lên đủ và đúng thứ tự"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T10",
+   "story": "E07-S3",
+   "kind": "Dev-FE",
+   "title": "Giao hàng khi mất mạng",
+   "role": "FE",
+   "spec": "MK_DELIVERY B-7, B-9",
+   "deps": [
+    "E07-T08",
+    "E07-T03"
+   ],
+   "todo": [
+    "Bắt đầu và xác nhận lần giao dùng cùng mã yêu cầu"
+   ],
+   "done": [
+    "Xác nhận lần giao tạo lúc mất mạng thành công khi có mạng lại"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E07-T11",
+   "story": "E07-S3",
+   "kind": "QA",
+   "title": "Kiểm thử mất mạng trên máy tính bảng",
+   "role": "QA",
+   "spec": "ADR-007, MARKET_DESIGN EV4",
+   "deps": [
+    "E07-T09",
+    "E07-T10"
+   ],
+   "todo": [
+    "Ngắt mạng ở từng bước, đóng trình duyệt, gửi trùng"
+   ],
+   "done": [
+    "AC7 đạt trên máy tính bảng thật"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T01",
+   "story": "E08-S1",
+   "kind": "Spec",
+   "title": "Viết screen spec DISPUTES",
+   "role": "BrSE",
+   "spec": "F-013, API-DISP",
+   "deps": [],
+   "todo": [
+    "Item, trạng thái, sự kiện theo mẫu BM-2-901-51"
+   ],
+   "done": [
+    "Có quy tắc đổi dòng 精算 từ 保留 sang 確認済み"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T02",
+   "story": "E08-S1",
+   "kind": "Dev-BE",
+   "title": "API tranh chấp",
+   "role": "BE",
+   "spec": "API-DISP-001 đến 003",
+   "deps": [
+    "E08-T01",
+    "E06-T03"
+   ],
+   "todo": [
+    "Ghi, cập nhật, kết thúc; tạo thông báo dispute_open"
+   ],
+   "done": [
+    "Kết thúc tranh chấp không đổi số tiền đã khóa"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T03",
+   "story": "E08-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình tranh chấp",
+   "role": "FE",
+   "spec": "Screen spec từ E08-T01",
+   "deps": [
+    "E08-T02"
+   ],
+   "todo": [
+    "Danh sách, form ghi và kết thúc"
+   ],
+   "done": [
+    "Mở được giao dịch liên quan từ danh sách"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T04",
+   "story": "E08-S1",
+   "kind": "QA",
+   "title": "Kiểm thử tranh chấp",
+   "role": "QA",
+   "spec": "API-DISP; PREMISE S-08",
+   "deps": [
+    "E08-T03"
+   ],
+   "todo": [
+    "Mở, cập nhật, kết thúc trước và sau khóa sổ"
+   ],
+   "done": [
+    "Dòng 精算 đổi từ 保留 sang 確認済み, số tiền giữ nguyên"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T05",
+   "story": "E08-S2",
+   "kind": "Clarify",
+   "title": "Làm rõ hạn trả và thuế trên dòng 精算",
+   "role": "BrSE",
+   "spec": "QA-011, QA-012",
+   "deps": [],
+   "todo": [
+    "Gửi câu hỏi cho khách, ghi câu trả lời, cập nhật giả định"
+   ],
+   "done": [
+    "Có trả lời, hoặc khách đồng ý làm theo giả định"
+   ],
+   "waits": "QA-011, QA-012"
+  },
+  {
+   "key": "E08-T06",
+   "story": "E08-S2",
+   "kind": "Dev-BE",
+   "title": "API đối chiếu một ngày",
+   "role": "BE",
+   "spec": "API-DAY-001, F-016",
+   "deps": [
+    "E07-T02",
+    "E08-T02"
+   ],
+   "todo": [
+    "Tổng bán, tổng giao, chênh lệch, việc còn treo, dòng theo người mua"
+   ],
+   "done": [
+    "Số trên API khớp tổng tính tay từ dữ liệu mẫu"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T07",
+   "story": "E08-S2",
+   "kind": "Dev-BE",
+   "title": "Hàm khóa sổ và chốt dòng 精算",
+   "role": "BE",
+   "spec": "DAY_CLOSE, API-DAY-002, ADR-004",
+   "deps": [
+    "E08-T06"
+   ],
+   "todo": [
+    "Khóa ngày, kiểm việc còn treo, tính tiền và thuế từng người, đổi trạng thái"
+   ],
+   "done": [
+    "AC6: sửa ngày đã khóa bị chặn và có dòng denied",
+    "Chốt giao dịch chen vào lúc khóa sổ không lọt",
+    "Xong trong 30 giây với 1.200 giao dịch"
+   ],
+   "waits": "QA-010, QA-011"
+  },
+  {
+   "key": "E08-T08",
+   "story": "E08-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình đối chiếu và khóa sổ",
+   "role": "FE",
+   "spec": "MK_DAY_CLOSE",
+   "deps": [
+    "E08-T07",
+    "E08-T10"
+   ],
+   "todo": [
+    "Tổng hợp, việc còn treo, dòng 精算, hộp thoại khóa, tải tệp"
+   ],
+   "done": [
+    "Nút khóa sổ bị khóa khi còn 確認待ち",
+    "Mở được giao dịch và lần giao của từng dòng (F-016)"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T09",
+   "story": "E08-S2",
+   "kind": "QA",
+   "title": "Kiểm thử đối chiếu và khóa sổ",
+   "role": "QA",
+   "spec": "MK_DAY_CLOSE, DAY_CLOSE, ADR-004",
+   "deps": [
+    "E08-T08"
+   ],
+   "todo": [
+    "Đối chiếu số tiền từng người với bảng tính tay",
+    "Khóa sổ đồng thời với chốt giao dịch"
+   ],
+   "done": [
+    "AC6 đạt; chênh lệch bằng 0 yên"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T10",
+   "story": "E08-S3",
+   "kind": "Dev-BE",
+   "title": "Tệp CSV cho phần mềm kế toán",
+   "role": "BE",
+   "spec": "API-ACC-001, ADR-008, EV3",
+   "deps": [
+    "E08-T07"
+   ],
+   "todo": [
+    "Tạo batch và CSV sau khóa sổ, ghi batch lỗi"
+   ],
+   "done": [
+    "AC11: xuất hai lần có hai mã batch, nội dung giống nhau"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E08-T11",
+   "story": "E08-S3",
+   "kind": "QA",
+   "title": "Kiểm thử tệp kế toán",
+   "role": "QA",
+   "spec": "API-ACC-001, ADR-008",
+   "deps": [
+    "E08-T10"
+   ],
+   "todo": [
+    "Xuất lại, xuất lỗi, so nội dung hai tệp"
+   ],
+   "done": [
+    "AC11 đạt"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E09-T01",
+   "story": "E09-S1",
+   "kind": "Clarify",
+   "title": "Làm rõ số cấp duyệt và cách hủy giao dịch đã khóa",
+   "role": "BrSE",
+   "spec": "QA-016, QA-018",
+   "deps": [],
+   "todo": [
+    "Gửi câu hỏi cho khách, ghi câu trả lời, cập nhật giả định"
+   ],
+   "done": [
+    "Có trả lời, hoặc khách đồng ý làm theo giả định"
+   ],
+   "waits": "QA-016, QA-018"
+  },
+  {
+   "key": "E09-T02",
+   "story": "E09-S1",
+   "kind": "Dev-BE",
+   "title": "API đề nghị sửa và nộp bổ sung",
+   "role": "BE",
+   "spec": "API-CORR-001, API-CORR-002",
+   "deps": [
+    "E08-T07",
+    "E01-T08"
+   ],
+   "todo": [
+    "Đề nghị kèm chứng cứ bắt buộc, nộp bổ sung khi bị yêu cầu"
+   ],
+   "done": [
+    "Thiếu chứng cứ trả M_43; đang có đề nghị chờ trả M_41"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E09-T03",
+   "story": "E09-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình đề nghị sửa",
+   "role": "FE",
+   "spec": "MK_CORRECTION phần A, B",
+   "deps": [
+    "E09-T02",
+    "E06-T01",
+    "E01-T09"
+   ],
+   "todo": [
+    "Tìm giao dịch đã khóa theo mã, nhập giá trị mới, xem chênh lệch dự kiến"
+   ],
+   "done": [
+    "Giá trị trước khi sửa gồm cả các lần sửa trước"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E09-T04",
+   "story": "E09-S1",
+   "kind": "QA",
+   "title": "Kiểm thử đề nghị sửa",
+   "role": "QA",
+   "spec": "MK_CORRECTION phần A, B; API-CORR-001, API-CORR-002; PREMISE S-03",
+   "deps": [
+    "E09-T03"
+   ],
+   "todo": [
+    "Thiếu chứng cứ, đề nghị trùng, nộp bổ sung"
+   ],
+   "done": [
+    "Mã M_40, M_41, M_43, M_44, M_47 có ca kiểm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E09-T05",
+   "story": "E09-S2",
+   "kind": "Dev-BE",
+   "title": "Duyệt đề nghị và ghi bản chênh lệch",
+   "role": "BE",
+   "spec": "CORRECTION_DECIDE, API-CORR-003",
+   "deps": [
+    "E09-T02",
+    "E03-T02"
+   ],
+   "todo": [
+    "Kiểm người duyệt, số đã giao, lô; ghi chênh lệch vào ngày đang mở"
+   ],
+   "done": [
+    "Giao dịch gốc và dòng 精算 cũ không đổi",
+    "Tự duyệt trả M_42; nhỏ hơn số đã giao trả M_44",
+    "Sửa hai lần liên tiếp vẫn ra đúng giá trị hiện hành"
+   ],
+   "waits": "QA-016, QA-018"
+  },
+  {
+   "key": "E09-T06",
+   "story": "E09-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình duyệt đề nghị",
+   "role": "FE",
+   "spec": "MK_CORRECTION phần C",
+   "deps": [
+    "E09-T05",
+    "E09-T03"
+   ],
+   "todo": [
+    "So sánh trước sau, mở chứng cứ, duyệt, từ chối, yêu cầu bổ sung"
+   ],
+   "done": [
+    "Hiện rõ ngày sẽ ghi và ảnh hưởng tới tiền thưởng"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E09-T07",
+   "story": "E09-S2",
+   "kind": "QA",
+   "title": "Kiểm thử duyệt và chênh lệch",
+   "role": "QA",
+   "spec": "MK_CORRECTION phần C; CORRECTION_DECIDE",
+   "deps": [
+    "E09-T06"
+   ],
+   "todo": [
+    "Sửa tăng, giảm, nhiều lần, đúng lúc ngày bị khóa"
+   ],
+   "done": [
+    "Tổng 精算 của ngày ghi bằng số gốc cộng chênh lệch"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E10-T01",
+   "story": "E10-S1",
+   "kind": "Dev-BE",
+   "title": "API ghi, hủy và tra cứu thanh toán",
+   "role": "BE",
+   "spec": "API-PAY-001, API-PAY-002, API-PAY-003 (mới, PREMISE S-02)",
+   "deps": [
+    "E08-T07"
+   ],
+   "todo": [
+    "Ghi ngày trả và số tiền, hủy bằng dòng âm",
+    "Danh sách giao dịch chưa trả đủ và các lần trả của một giao dịch"
+   ],
+   "done": [
+    "Không nhận quá số còn phải trả",
+    "Hủy không xóa dòng cũ; trả nhiều lần cộng đúng"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E10-T02",
+   "story": "E10-S1",
+   "kind": "Dev-FE",
+   "title": "Khu nhập thanh toán",
+   "role": "FE",
+   "spec": "MK_INCENTIVE phần E",
+   "deps": [
+    "E10-T01"
+   ],
+   "todo": [
+    "Chọn giao dịch chưa trả đủ, nhập, hủy lần nhập nhầm"
+   ],
+   "done": [
+    "Số còn phải trả đã gồm thuế và gồm chênh lệch"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E10-T03",
+   "story": "E10-S1",
+   "kind": "QA",
+   "title": "Kiểm thử thanh toán",
+   "role": "QA",
+   "spec": "MK_INCENTIVE phần E; API-PAY; PREMISE S-02",
+   "deps": [
+    "E10-T02"
+   ],
+   "todo": [
+    "Trả thiếu, trả nhiều lần, hủy, sửa giao dịch sau khi trả"
+   ],
+   "done": [
+    "Số còn phải trả đúng ở mọi ca"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E11-T01",
+   "story": "E11-S1",
+   "kind": "Clarify",
+   "title": "Làm rõ bảng tỷ lệ, kỳ tính và cách cắt phần lẻ",
+   "role": "BrSE",
+   "spec": "QA-013, PREMISE G-01, G-02, G-03",
+   "deps": [],
+   "todo": [
+    "Hỏi: bảng tỷ lệ và ngưỡng, độ dài kỳ, ngưỡng trước hay sau thuế, cắt phần lẻ mấy lần",
+    "Hỏi thêm: ngưỡng là số tiền hay tỷ lệ trả đúng hạn; kỳ có hai bản quy chế thì xét bậc thế nào; hàng chưa giao xong có được tính không",
+    "Xin tệp bảng tỷ lệ mẫu mà khách có nhắc trong tài liệu yêu cầu"
+   ],
+   "done": [
+    "Có trả lời kèm ví dụ số do khách xác nhận",
+    "Cập nhật PREMISE và các issue E11 bị ảnh hưởng"
+   ],
+   "waits": "QA-013"
+  },
+  {
+   "key": "E11-T02",
+   "story": "E11-S1",
+   "kind": "Dev-BE",
+   "title": "Biến 1 — Kiểm kỳ tính và chặn tính trùng",
+   "role": "BE",
+   "spec": "INCENTIVE_CALC bước 4.2",
+   "deps": [
+    "E08-T07",
+    "E10-T01"
+   ],
+   "todo": [
+    "Mọi ngày trong kỳ đã khóa, hạn trả muộn nhất đã qua, không giao kỳ cũ",
+    "Khóa để hai người không tính cùng lúc"
+   ],
+   "done": [
+    "Kỳ trùng trả M_51; còn hạn trả đúng hôm nay trả M_52"
+   ],
+   "waits": "QA-013"
+  },
+  {
+   "key": "E11-T03",
+   "story": "E11-S1",
+   "kind": "Dev-BE",
+   "title": "Biến 2 — Xác định giao dịch trả đủ đúng hạn",
+   "role": "BE",
+   "spec": "INCENTIVE_CALC bước 4.3",
+   "deps": [
+    "E11-T02",
+    "E09-T05"
+   ],
+   "todo": [
+    "Cộng các lần trả có ngày không sau hạn, gồm dòng hủy âm",
+    "So với số nhỏ hơn giữa tiền gốc và tiền hiện hành, đã gồm thuế"
+   ],
+   "done": [
+    "Trả đúng ngày hạn được tính, trễ một ngày thì 0",
+    "Sửa tăng sau khi đã trả đủ không làm mất thưởng",
+    "Trả làm nhiều lần, đủ trước hạn thì được tính"
+   ],
+   "waits": "QA-011"
+  },
+  {
+   "key": "E11-T04",
+   "story": "E11-S1",
+   "kind": "Dev-BE",
+   "title": "Biến 3 — Chọn bậc tỷ lệ theo bản quy chế",
+   "role": "BE",
+   "spec": "INCENTIVE_CALC bước 4.3 (dòng 4), 4.4 (dòng 1)",
+   "deps": [
+    "E11-T03",
+    "E03-T02"
+   ],
+   "todo": [
+    "Cộng tiền hợp lệ theo người mua và bản quy chế",
+    "Lấy bậc có ngưỡng lớn nhất không vượt số tiền"
+   ],
+   "done": [
+    "99.999 yên không có bậc, 100.000 yên được bậc 1 (tỷ lệ ví dụ)",
+    "Kỳ có hai bản thì có hai dòng, theo giả định G-01"
+   ],
+   "waits": "QA-013"
+  },
+  {
+   "key": "E11-T05",
+   "story": "E11-S1",
+   "kind": "Dev-BE",
+   "title": "Biến 4 — Công thức 110/100 và cắt phần lẻ",
+   "role": "BE",
+   "spec": "INCENTIVE_CALC bước 4.4 (dòng 2, 3)",
+   "deps": [
+    "E11-T04"
+   ],
+   "todo": [
+    "Tính bằng số nguyên hoặc numeric, cắt một lần ở cuối",
+    "Ghi cả dòng 0 yên và lưu run cùng nhật ký"
+   ],
+   "done": [
+    "AC8: 123.456 yên × 0,5% ra 679 yên",
+    "999.999 yên ra 5.499 yên, không phải 5.500"
+   ],
+   "waits": "QA-013"
+  },
+  {
+   "key": "E11-T06",
+   "story": "E11-S1",
+   "kind": "Dev-FE",
+   "title": "Chọn kỳ, tính và xem kết quả theo người",
+   "role": "FE",
+   "spec": "MK_INCENTIVE phần A, B, C",
+   "deps": [
+    "E11-T05",
+    "E01-T10"
+   ],
+   "todo": [
+    "Chọn kỳ, hộp thoại xác nhận chốt, bảng 通常 và 前期差分"
+   ],
+   "done": [
+    "Kỳ đã chốt không có nút sửa hay xóa"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E11-T07",
+   "story": "E11-S1",
+   "kind": "QA",
+   "title": "Kiểm thử ca biên của phép tính",
+   "role": "QA",
+   "spec": "MK_INCENTIVE phần A, B, C; INCENTIVE_CALC bước 4.2 đến 4.4",
+   "deps": [
+    "E11-T06"
+   ],
+   "todo": [
+    "Đưa các ví dụ trong thiết kế thành test tự động",
+    "Thêm tổ hợp trả nhiều lần, hủy, hai bản quy chế"
+   ],
+   "done": [
+    "Mọi ca khớp từng yên với bảng tính tay độc lập"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E11-T08",
+   "story": "E11-S2",
+   "kind": "Dev-BE",
+   "title": "Biến 5 — Dòng chênh lệch cho kỳ trước",
+   "role": "BE",
+   "spec": "INCENTIVE_CALC bước 4.5",
+   "deps": [
+    "E11-T05"
+   ],
+   "todo": [
+    "Tính lại kỳ cũ theo dữ liệu hiện tại và đúng bản quy chế cũ",
+    "Chỉ ghi phần khác với số gốc cộng các chênh lệch đã ghi"
+   ],
+   "done": [
+    "109.800 sửa còn 100.000 ra −53 yên ở kỳ sau",
+    "Chạy thêm một kỳ nữa không ghi trùng",
+    "Hủy thanh toán của kỳ cũ tạo chênh lệch âm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E11-T09",
+   "story": "E11-S2",
+   "kind": "QA",
+   "title": "Kiểm thử chênh lệch qua nhiều kỳ",
+   "role": "QA",
+   "spec": "INCENTIVE_CALC bước 4.5",
+   "deps": [
+    "E11-T08"
+   ],
+   "todo": [
+    "Sửa giao dịch và hủy thanh toán của kỳ cũ, chạy ba kỳ liên tiếp"
+   ],
+   "done": [
+    "Tổng gốc và chênh lệch bằng số tính lại"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E11-T10",
+   "story": "E11-S3",
+   "kind": "Dev-FE",
+   "title": "Chi tiết phép tính từng người",
+   "role": "FE",
+   "spec": "MK_INCENTIVE phần D, API-INC-001",
+   "deps": [
+    "E11-T08",
+    "E11-T06"
+   ],
+   "todo": [
+    "Từng giao dịch: hạn trả, ngày trả đủ, kết luận, phép tính đầy đủ"
+   ],
+   "done": [
+    "Dòng 差分 hiện kỳ gốc và mã đề nghị sửa"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E11-T11",
+   "story": "E11-S3",
+   "kind": "QA",
+   "title": "Kiểm thử phần giải thích",
+   "role": "QA",
+   "spec": "MK_INCENTIVE phần D; API-INC-001",
+   "deps": [
+    "E11-T10"
+   ],
+   "todo": [
+    "Đối chiếu chi tiết với tổng của từng người"
+   ],
+   "done": [
+    "Cộng chi tiết ra đúng số tổng"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E12-T01",
+   "story": "E12-S1",
+   "kind": "Spec",
+   "title": "Làm rõ thông báo Critical và viết spec",
+   "role": "BrSE",
+   "spec": "QA-003, F-019, F-020",
+   "deps": [],
+   "todo": [
+    "Hỏi khách sự kiện nào là Critical",
+    "Viết screen spec cho cài đặt và danh sách thông báo"
+   ],
+   "done": [
+    "Bốn sự kiện có mức, người nhận và ngưỡng"
+   ],
+   "waits": "QA-003"
+  },
+  {
+   "key": "E12-T02",
+   "story": "E12-S1",
+   "kind": "Dev-BE",
+   "title": "Việc đầu ngày: cảnh báo 許可, 承認 sắp hết hạn",
+   "role": "BE",
+   "spec": "EV1, API-JOB-001",
+   "deps": [
+    "E04-T06",
+    "E04-T10"
+   ],
+   "todo": [
+    "Chạy 01:30 JST, tạo cảnh báo riêng cho hai loại"
+   ],
+   "done": [
+    "AC12: chạy hai lần vẫn chỉ có hai cảnh báo"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E12-T03",
+   "story": "E12-S1",
+   "kind": "Dev-BE",
+   "title": "Gửi thông báo và thử lại",
+   "role": "BE",
+   "spec": "EV2, API-JOB-002, ADR-008",
+   "deps": [
+    "E12-T01",
+    "E01-T02"
+   ],
+   "todo": [
+    "Đọc hàng chờ mỗi phút, gửi email, thử lại tối đa 3 lần"
+   ],
+   "done": [
+    "AC10: email lỗi không ảnh hưởng nghiệp vụ, sau 3 lần thử lại thành failed",
+    "Hai lịch chạy chồng nhau không gửi trùng"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E12-T04",
+   "story": "E12-S1",
+   "kind": "QA",
+   "title": "Kiểm thử cảnh báo và gửi lại",
+   "role": "QA",
+   "spec": "EV1, EV2, API-JOB, ADR-008",
+   "deps": [
+    "E12-T02",
+    "E12-T03"
+   ],
+   "todo": [
+    "Giả lập email lỗi, chạy trùng lịch"
+   ],
+   "done": [
+    "AC10, AC12 đạt; Critical gửi xong trong 5 phút"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E12-T05",
+   "story": "E12-S2",
+   "kind": "Dev-BE",
+   "title": "API cài đặt, xem và gửi lại thông báo",
+   "role": "BE",
+   "spec": "API-NTF-001, API-NTF-002, API-NTF-003, API-NTF-004 (mới, PREMISE S-04)",
+   "deps": [
+    "E12-T03"
+   ],
+   "todo": [
+    "Đọc và lưu cài đặt; danh sách trong ứng dụng; gửi lại dòng failed"
+   ],
+   "done": [
+    "Người dùng chỉ thấy thông báo của mình",
+    "Chỉ ROLE-007 gửi lại được"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E12-T06",
+   "story": "E12-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình cài đặt và danh sách thông báo",
+   "role": "FE",
+   "spec": "Screen spec từ E12-T01",
+   "deps": [
+    "E12-T05",
+    "E01-T10"
+   ],
+   "todo": [
+    "Cài đặt theo sự kiện, chuông báo trong ứng dụng, danh sách gửi lỗi"
+   ],
+   "done": [
+    "Thông báo mới hiện mà không cần tải lại cả trang"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E12-T07",
+   "story": "E12-S2",
+   "kind": "QA",
+   "title": "Kiểm thử cài đặt thông báo",
+   "role": "QA",
+   "spec": "API-NTF; PREMISE S-04",
+   "deps": [
+    "E12-T06"
+   ],
+   "todo": [
+    "Đổi người nhận, ngưỡng, giờ gửi; gửi lại dòng lỗi"
+   ],
+   "done": [
+    "Thông báo sau khi đổi theo cài đặt mới"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T01",
+   "story": "E13-S1",
+   "kind": "Spec",
+   "title": "Chốt cột và cách tính của 12 báo cáo",
+   "role": "BrSE",
+   "spec": "F-021, API-RPT-001, PREMISE S-09",
+   "deps": [],
+   "todo": [
+    "Từ danh sách RPT-01 đến RPT-12 có sẵn bộ lọc, chốt cột, cách tính và vai trò xem"
+   ],
+   "done": [
+    "Mỗi báo cáo có ví dụ số liệu và người dùng xác nhận"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T02",
+   "story": "E13-S1",
+   "kind": "Dev-BE",
+   "title": "Khung báo cáo: bộ lọc, phân quyền, CSV",
+   "role": "BE",
+   "spec": "API-RPT-001",
+   "deps": [
+    "E13-T01",
+    "E01-T07"
+   ],
+   "todo": [
+    "Một API theo mã báo cáo, trả màn hình hoặc CSV"
+   ],
+   "done": [
+    "ROLE-010 chỉ mở được báo cáo tiền thưởng RPT-07",
+    "CSV mở bằng Excel không lỗi chữ Nhật"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T03",
+   "story": "E13-S1",
+   "kind": "Dev-BE",
+   "title": "RPT-01 đến RPT-06: giao dịch, lô, tư cách, giao hàng, đối chiếu",
+   "role": "BE",
+   "spec": "Spec từ E13-T01",
+   "deps": [
+    "E13-T02",
+    "E08-T07"
+   ],
+   "todo": [
+    "Sáu báo cáo hằng ngày: tổng hợp giao dịch, lịch sử lô, tư cách sắp hết hạn, giao hàng trễ, đối chiếu ngày, xuất kế toán"
+   ],
+   "done": [
+    "Tổng khớp màn hình khóa sổ",
+    "Có trước 11:00 sau khi khóa sổ"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T04",
+   "story": "E13-S1",
+   "kind": "Dev-BE",
+   "title": "RPT-07 đến RPT-12: 完納奨励金, sửa sau khóa, tranh chấp, báo cáo tháng, quy chế",
+   "role": "BE",
+   "spec": "Spec từ E13-T01",
+   "deps": [
+    "E13-T02",
+    "E11-T08",
+    "E08-T02"
+   ],
+   "todo": [
+    "Sáu báo cáo còn lại, gồm hai báo cáo tháng và báo cáo khi đổi quy chế"
+   ],
+   "done": [
+    "RPT-07 khớp màn hình 完納奨励金 từng yên"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T05",
+   "story": "E13-S1",
+   "kind": "Dev-FE",
+   "title": "Màn hình báo cáo",
+   "role": "FE",
+   "spec": "Spec từ E13-T01",
+   "deps": [
+    "E13-T02"
+   ],
+   "todo": [
+    "Chọn báo cáo, lọc, xem bảng, tải CSV"
+   ],
+   "done": [
+    "Danh sách chỉ hiện báo cáo mà vai trò được xem"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T06",
+   "story": "E13-S1",
+   "kind": "QA",
+   "title": "Kiểm thử 12 báo cáo",
+   "role": "QA",
+   "spec": "API-RPT-001; PREMISE S-09",
+   "deps": [
+    "E13-T03",
+    "E13-T04",
+    "E13-T05"
+   ],
+   "todo": [
+    "Đối chiếu 12 báo cáo với bộ dữ liệu mẫu"
+   ],
+   "done": [
+    "Mọi tổng khớp; quyền xem đúng ma trận"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T07",
+   "story": "E13-S2",
+   "kind": "Dev-BE",
+   "title": "Tìm và xem nhật ký",
+   "role": "BE",
+   "spec": "API-AUDIT-001, F-023",
+   "deps": [
+    "E01-T06"
+   ],
+   "todo": [
+    "Lọc theo ngày, thao tác, người tham gia, giao dịch; phân trang"
+   ],
+   "done": [
+    "Tìm theo một giao dịch ra đủ lịch sử, gồm dòng denied",
+    "p95 tối đa 2 giây với dữ liệu 3 năm"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T08",
+   "story": "E13-S2",
+   "kind": "Dev-FE",
+   "title": "Màn hình nhật ký",
+   "role": "FE",
+   "spec": "F-023 (sửa từ LAB-2)",
+   "deps": [
+    "E13-T07"
+   ],
+   "todo": [
+    "Bộ lọc mới, hiện trước và sau bằng chữ dễ đọc"
+   ],
+   "done": [
+    "Hiện được bản quy chế đã áp dụng"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E13-T09",
+   "story": "E13-S2",
+   "kind": "QA",
+   "title": "Kiểm thử tra cứu nhật ký",
+   "role": "QA",
+   "spec": "API-AUDIT-001",
+   "deps": [
+    "E13-T08"
+   ],
+   "todo": [
+    "Lọc theo từng điều kiện, kiểm quyền xem"
+   ],
+   "done": [
+    "Không sót dòng nào của giao dịch mẫu"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T01",
+   "story": "E14-S1",
+   "kind": "QA",
+   "title": "Kiểm thử tải giờ cao điểm",
+   "role": "QA",
+   "spec": "N1, N2",
+   "deps": [
+    "E08-T08",
+    "E11-T07"
+   ],
+   "todo": [
+    "Sinh dữ liệu 3 năm, chạy 60 người, 600 lô, 1.200 giao dịch nén còn 30 phút"
+   ],
+   "done": [
+    "Có báo cáo p95 tìm kiếm và chốt giao dịch"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T02",
+   "story": "E14-S1",
+   "kind": "Dev-BE",
+   "title": "Chỉnh hiệu năng theo kết quả tải",
+   "role": "BE",
+   "spec": "N1, N2",
+   "deps": [
+    "E14-T01"
+   ],
+   "todo": [
+    "Xem câu lệnh chậm, thêm index, chạy lại tải"
+   ],
+   "done": [
+    "Tìm kiếm p95 tối đa 2 giây; chốt p95 tối đa 1 giây"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T03",
+   "story": "E14-S2",
+   "kind": "Infra",
+   "title": "Sao lưu theo thời điểm và diễn tập khôi phục",
+   "role": "Infra",
+   "spec": "N4",
+   "deps": [
+    "E01-T02"
+   ],
+   "todo": [
+    "Bật sao lưu, viết hướng dẫn, diễn tập trên staging"
+   ],
+   "done": [
+    "Khôi phục trong 4 giờ, mất tối đa 15 phút dữ liệu, có biên bản"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T04",
+   "story": "E14-S2",
+   "kind": "Infra",
+   "title": "Giám sát và cảnh báo vận hành",
+   "role": "Infra",
+   "spec": "N3, MARKET_DESIGN mục 10",
+   "deps": [
+    "E01-T01"
+   ],
+   "todo": [
+    "Kiểm từ bên ngoài mỗi phút, đo lỗi 500 và thời gian chốt"
+   ],
+   "done": [
+    "Ngắt thử staging thì có cảnh báo trong 5 phút"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T05",
+   "story": "E14-S3",
+   "kind": "Dev-BE",
+   "title": "Chuyển tệp cũ sang kho lạnh hằng tháng",
+   "role": "BE",
+   "spec": "EV5, N7",
+   "deps": [
+    "E01-T08"
+   ],
+   "todo": [
+    "Chuyển ảnh và chứng cứ quá 3 năm; chứng từ gốc vẫn giữ trực tuyến 7 năm"
+   ],
+   "done": [
+    "Dừng giữa chừng thì lần sau chạy tiếp",
+    "Lấy lại tệp đã chuyển trong tối đa 2 ngày làm việc"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T06",
+   "story": "E14-S3",
+   "kind": "Clarify",
+   "title": "Làm rõ cách ẩn dữ liệu cá nhân theo APPI",
+   "role": "BrSE",
+   "spec": "MARKET_DESIGN mục 7 (APPI)",
+   "deps": [],
+   "todo": [
+    "Hỏi tư vấn pháp lý, thiết kế API và thao tác ẩn",
+    "Tạo issue thực hiện sau khi chốt"
+   ],
+   "done": [
+    "Có thiết kế được duyệt và issue tiếp theo"
+   ],
+   "waits": null
+  },
+  {
+   "key": "E14-T07",
+   "story": "E14-S4",
+   "kind": "QA",
+   "title": "Kiểm tiếp cận và ba luồng chỉ dùng bàn phím",
+   "role": "QA",
+   "spec": "N8",
+   "deps": [
+    "E07-T06",
+    "E06-T07",
+    "E05-T05"
+   ],
+   "todo": [
+    "Quét tự động WCAG 2.1 AA, thử tay ba luồng nhận lô, chốt, giao hàng"
+   ],
+   "done": [
+    "Không còn lỗi mức AA ở ba luồng"
+   ],
+   "waits": null
+  }
+ ]
+}
