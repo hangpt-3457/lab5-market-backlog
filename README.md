@@ -22,6 +22,10 @@
 | GitHub Project | https://github.com/users/hangpt-3457/projects/1 |
 | Báo cáo HTML của skill chấm SWP | [swp-report/report.html](swp-report/report.html) (tải về rồi mở bằng trình duyệt) |
 
+Project có ba view: [Backlog](https://github.com/users/hangpt-3457/projects/1/views/1) (cây epic → story → task), [Sprint 1](https://github.com/users/hangpt-3457/projects/1/views/2) (board theo trạng thái), [Task theo sprint](https://github.com/users/hangpt-3457/projects/1/views/3) (119 task kèm SWP và giờ).
+
+Đã mở thử cả ba link trên bằng cửa sổ ẩn danh, không đăng nhập, ngày 25/12/2026: xem được.
+
 ## Cấu trúc repo
 
 | File/thư mục | Nội dung |
