@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Burndown Sprint 1 mô phỏng: cuối ngày 26/4 còn 61 SWP, đường lý tưởng là 27 SWP">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="24" y="30" font-size="16" font-weight="600" fill="#191919">Sprint 1 đang chậm: còn 61 SWP, đường lý tưởng là 27</text>
+<text x="24" y="50" font-size="12" fill="#666666">SWP còn lại vào cuối mỗi ngày làm việc. Số liệu mô phỏng.</text>
+<line x1="24" y1="70" x2="48" y2="70" stroke="#257de0" stroke-width="2"/><text x="54" y="74" font-size="12" fill="#666666">Thực tế (mô phỏng)</text>
+<line x1="184" y1="70" x2="208" y2="70" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="5 4"/><text x="214" y="74" font-size="12" fill="#666666">Lý tưởng (giảm đều)</text>
+<line x1="56" y1="340.0" x2="724" y2="340.0" stroke="#e7e7e7"/>
+<text x="48" y="344.0" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="56" y1="278.0" x2="724" y2="278.0" stroke="#e7e7e7"/>
+<text x="48" y="282.0" font-size="12" fill="#666666" text-anchor="end">20</text>
+<line x1="56" y1="216.0" x2="724" y2="216.0" stroke="#e7e7e7"/>
+<text x="48" y="220.0" font-size="12" fill="#666666" text-anchor="end">40</text>
+<line x1="56" y1="154.0" x2="724" y2="154.0" stroke="#e7e7e7"/>
+<text x="48" y="158.0" font-size="12" fill="#666666" text-anchor="end">60</text>
+<line x1="56" y1="92.0" x2="724" y2="92.0" stroke="#e7e7e7"/>
+<text x="48" y="96.0" font-size="12" fill="#666666" text-anchor="end">80</text>
+<text x="56.0" y="362" font-size="12" fill="#666666" text-anchor="middle">Đầu sprint</text>
+<text x="130.2" y="362" font-size="12" fill="#666666" text-anchor="middle">19/4</text>
+<text x="204.4" y="362" font-size="12" fill="#666666" text-anchor="middle">20/4</text>
+<text x="278.7" y="362" font-size="12" fill="#666666" text-anchor="middle">21/4</text>
+<text x="352.9" y="362" font-size="12" fill="#666666" text-anchor="middle">22/4</text>
+<text x="427.1" y="362" font-size="12" fill="#666666" text-anchor="middle">23/4</text>
+<text x="501.3" y="362" font-size="12" fill="#666666" text-anchor="middle">26/4</text>
+<text x="575.6" y="362" font-size="12" fill="#666666" text-anchor="middle">27/4</text>
+<text x="649.8" y="362" font-size="12" fill="#666666" text-anchor="middle">28/4</text>
+<text x="724.0" y="362" font-size="12" fill="#666666" text-anchor="middle">29/4</text>
+<line x1="56.0" y1="92.0" x2="724.0" y2="340.0" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="56.0,92.0 130.2,101.3 204.4,101.3 278.7,113.7 352.9,113.7 427.1,141.6 501.3,150.9"/>
+<circle cx="56.0" cy="92.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="130.2" cy="101.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="204.4" cy="101.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="278.7" cy="113.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="352.9" cy="113.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="427.1" cy="141.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="501.3" cy="150.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="511.3" y="154.9" font-size="13" font-weight="600" fill="#191919">61</text>
+<circle cx="501.3" cy="257.3" r="4" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="511.3" y="251.3" font-size="13" fill="#191919">27</text>
+</svg>
